@@ -1,4 +1,5 @@
 Boat Project Backlog:
+- Make control flow diagram
 - Business/Data Handling modules for code
 - Collecting all personas and stories into one file
 - Writing tests from code
