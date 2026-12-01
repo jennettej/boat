@@ -1,0 +1,10 @@
+Boat Project Backlog:
+- Make control flow diagram
+- Collecting all personas and stories into one file
+- Writing tests from code
+- Possibly building a website
+- Data Handling modules for code/splitting code up into classes (Done)
+- Main python draft (Done)
+- Personas (Done)
+- Stories (Done)
+- Scenarios (Done)
