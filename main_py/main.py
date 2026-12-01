@@ -1,136 +1,234 @@
-def main():
-    """
-    Main function for a boat ticket purchasing system
-    Allows customers to select seats, add tickets to a cart, view ticket prices,
-    and the running total, cancel purchases, and complete purchases.
-    Also tracks the sold seats and total revenue.
-    """
+class Boat:
+    """Stores the boat's seating information and sold seats."""
 
-    rows = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" # Stores the letters for all 26 rows of seats
-    seats_per_row = 8 # Store the number of seats in each row
-    total_seats = 26 * seats_per_row # Calculate total number of seats on the boat
-    base_price = 10 # Store the base price for aisle seats
-    sold_seats = [] # Store seats that have been sold
-    total_revenue = 0 # Track the total revenue from completed purchases
+    def __init__(self):
+        self.rows = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        self.seats_per_row = 6
+        self.total_seats = 26 * 6
+        self.aisles_per_row = 2
+        self.sold_seats = []
 
-    while True: # Continue allowing customers the purchase tickets
-        # Create an empty cart for the customer
-        cart = []
-        cart_total = 0
+    def display_info(self):
+        """Display the boat seating information."""
 
-        print("Welcome to the Boat Ticket Purchasing System!")
-        print("Available seats: Rows A-Z, Seats 1-8")
-        print("Window seats (1 and 8): $11")
-        print("Middle seats (2, 3, 6, and 7): $9")
-        print("Aisle seats (4 and 5): $10")
+        print("\nWelcome to the Boat Ticket Purchasing System!")
+        print("Available rows: A-Z (26 rows)")
+        print("Seats per row: 6")
+        print("Total capacity: 156 seats")
+        print("Window seats (1 and 6): $12")
+        print("All other seats: $10")
 
-        # Allow the customer to select multiple seats
+
+class TicketPricing:
+    """Calculates ticket prices based on seat location."""
+
+    def __init__(self):
+        self.window_price = 12
+        self.base_price = 10
+
+    def calculate_price(self, seat):
+        """Return the price of a ticket based on its seat number."""
+
+        seat_number = seat[1]
+
+        # Seats 1 and 6 are window seats.
+        if seat_number == "1" or seat_number == "6":
+            return self.window_price
+
+        # All other seats cost the base price.
+        else:
+            return self.base_price
+
+
+class ShoppingCart:
+    """Stores selected seats and calculates the cart total."""
+
+    def __init__(self):
+        self.cart = []
+        self.cart_total = 0
+
+    def add_ticket(self, seat, price):
+        """Add a seat to the cart and update the total."""
+
+        self.cart.append(seat)
+        self.cart_total += price
+
+        print(f"Added seat: {seat}")
+        print(f"Ticket price: ${price}")
+        print(f"Updated total: ${self.cart_total}")
+
+    def display_cart(self):
+        """Display the seats currently selected and cart total."""
+
+        print("\nCurrent cart:", self.cart)
+        print(f"Current cart total: ${self.cart_total}")
+
+    def empty_cart(self):
+        """Remove all seats from the cart and reset the total."""
+
+        self.cart = []
+        self.cart_total = 0
+
+
+class SeatSelection:
+    """Validates seats and allows customers to select multiple seats."""
+
+    def __init__(self, boat, pricing):
+        self.boat = boat
+        self.pricing = pricing
+
+    def validate_seat(self, seat, cart):
+        """Check if a seat is valid, available, and not in the cart."""
+
+        # Check that the seat contains one letter and one number.
+        if len(seat) != 2:
+            print("Invalid seat selection.")
+            return False
+
+        row = seat[0]
+        seat_number = seat[1]
+
+        # Check that the row and seat number exist.
+        if row not in self.boat.rows or seat_number not in "123456":
+            print("Invalid seat. Choose rows A-Z and seats 1-6.")
+            return False
+
+        # Prevent customers from selecting a sold seat.
+        if seat in self.boat.sold_seats:
+            print("This seat has already been sold.")
+            return False
+
+        # Prevent customers from selecting the same seat twice.
+        if seat in cart.cart:
+            print("This seat is already in your cart.")
+            return False
+
+        return True
+
+    def select_seats(self, cart):
+        """Allow customers to select multiple seats until DONE."""
+
         while True:
-            print(f"\nCurrent cart: {cart}")
-            print(f"Current cart total: ${cart_total}")
+            cart.display_cart()
 
-            # Ask the customer what seat they want to select
             seat = input(
-                "Enter a seat (Example: A1),"
-                "or enter DONE to finish selecting: "
-            ).upper()
+                "Enter a seat (Example: A1), or DONE to finish: "
+            ).upper().strip()
 
-            #Stop adding seats and move to checkout
+            # Stop selecting seats and move to checkout.
             if seat == "DONE":
                 break
 
-            # Check that the seat has exactly one letter and one number
-            if len(seat) != 2:
-                print("Invalid seat selection. Try again.")
+            # Check whether the selected seat is valid.
+            if not self.validate_seat(seat, cart):
                 continue
 
-            # Separate the row letter from the seat number
-            row = seat[0]
-            seat_number = seat[1]
+            # Calculate the seat price.
+            price = self.pricing.calculate_price(seat)
 
-            # Check that the row and seat number are valid
-            if row not in rows or seat_number not in "12345678":
-                print("Invalid seat selection. Try again.")
-                continue
+            # Add the seat and price to the cart.
+            cart.add_ticket(seat, price)
 
-            # Prevent customers from selecting seats already sold
-            if seat in sold_seats:
-                print("This seat has already been sold.")
-                continue
 
-            # Prevent customers from adding the same seat twice
-            if seat in cart:
-                print("This seat is already in your cart.")
-                continue
+class Sales:
+    """Tracks completed purchases, revenue, and tour requirements."""
 
-            # Determine the price based on the seat selection
-            if seat_number == "1" or seat_number == "8":
-                price = base_price + 1
-            elif seat_number == "2" or seat_number == "3":
-                price = base_price - 1
-            elif seat_number == "6" or seat_number == "7":
-                price = base_price - 1
-            else:
-                price = base_price
+    def __init__(self, boat):
+        self.boat = boat
+        self.total_revenue = 0
 
-            # Add the selected seat and its price to the cart
-            cart.append(seat)
-            cart_total += price
+    def complete_purchase(self, cart):
+        """Mark cart seats as sold and update total revenue."""
 
-            # Show the selected seat, ticket price, and updated total
-            print(f"Added seat: {seat}")
-            print(f"Ticket price: ${price}")
-            print(f"Updated total: ${cart_total}")
+        for seat in cart.cart:
+            self.boat.sold_seats.append(seat)
 
-        # Checkout
-        print("\n--- Checkout ---")
-        print(f"Your selected seats: {cart}")
-        print(f"Number of tickets: {len(cart)}")
-        print(f"Total cost: ${cart_total}")
+        self.total_revenue += cart.cart_total
 
-        # Give the customer the option to cancel the purchase
-        if len(cart) > 0:
-            decision = input(
-                "Enter BUY to complete the purchase or "
-                "CANCEL to empty the cart: ").upper()
+        print("Purchase completed!")
 
-            #Only mark seats as sold after the customer confirms
-            if decision == "BUY":
-                for seat in cart:
-                    sold_seats.append(seat)
+    def display_sales(self):
+        """Display sales statistics and determine if the tour proceeds."""
 
-                # Add the completed purchase to total revenue
-                total_revenue += cart_total
-                print("Purchase completed!")
+        seats_sold = len(self.boat.sold_seats)
 
-            else:
-                # Discard the cart without selling the seats
-                print("Purchase cancelled, your cart has been emptied.")
-
-        else:
-            print("No tickets were selected.")
-
-        # Calculate and display the current sales stats
-        seats_sold = len(sold_seats)
-        percentage_sold = seats_sold / total_seats * 100
+        # Calculate the percentage of the boat that has been sold.
+        percentage_sold = seats_sold / self.boat.total_seats * 100
 
         print("\n--- Sales Summary ---")
         print(f"Seats sold: {seats_sold}")
-        print(f"Percentage sold: {percentage_sold}%")
-        print(f"Total revenue: ${total_revenue}")
+        print(f"Percentage sold: {percentage_sold:.2f}%")
+        print(f"Total revenue: ${self.total_revenue}")
 
-        # The tour proceeds only if at least 50% of seats are sold
+        # The tour proceeds when at least 50% of seats are sold.
         if percentage_sold >= 50:
             print("The boat tour will proceed!")
         else:
             print("The boat tour will not proceed unless more tickets are sold.")
 
-        # Ask whether another customer should be allowed to purchase tickets
-        another_customer = input(
-            "\nWould you liike to serve another customer? (YES/NO): ").upper()
 
-        if another_customer != "YES":
-            break
+class BoatTicketSystem:
+    """Connects the classes and runs the ticket purchasing system."""
 
+    def __init__(self):
+        # Create the objects needed for the ticket system.
+        self.boat = Boat()
+        self.pricing = TicketPricing()
+        self.sales = Sales(self.boat)
+        self.selection = SeatSelection(self.boat, self.pricing)
+        self.cart = ShoppingCart()
+
+    def run(self):
+        """Run the purchasing process for multiple customers."""
+
+        while True:
+            # Display boat seating information.
+            self.boat.display_info()
+
+            # Create a new cart for each customer.
+            self.cart = ShoppingCart()
+
+            # Allow the customer to select multiple seats.
+            self.selection.select_seats(self.cart)
+
+            # Display the cart before checkout.
+            self.cart.display_cart()
+
+            # Allow the customer to purchase or cancel.
+            if len(self.cart.cart) > 0:
+                decision = input(
+                    "Enter BUY to purchase or CANCEL to empty cart: "
+                ).upper().strip()
+
+                if decision == "BUY":
+                    self.sales.complete_purchase(self.cart)
+
+                else:
+                    self.cart.empty_cart()
+                    print("Purchase canceled. Cart emptied.")
+
+            else:
+                print("No tickets were selected.")
+
+            # Display updated sales information.
+            self.sales.display_sales()
+
+            # Ask whether another customer will use the system.
+            another_customer = input(
+                "\nServe another customer? (YES/NO): "
+            ).upper().strip()
+
+            if another_customer != "YES":
+                break
+
+
+def main():
+    """Create and run the boat ticket purchasing system."""
+
+    system = BoatTicketSystem()
+    system.run()
+
+
+# Run the main function.
 if __name__ == "__main__":
     main()
