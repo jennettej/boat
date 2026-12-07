@@ -52,3 +52,9 @@ coverage.xml
 
 # Sphinx documentation
 docs/_build/
+
+# Local environment and database
+.venv/
+.DS_Store
+*.sqlite3
+*.sqlite3-*
