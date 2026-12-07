@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1c3037">
+  <meta name="description" content="A four-colour, pixel-art boat tour booking demo. Pick from 156 seats, review your tickets, and check the tour's sales progress.">
+  <title>BOAT Project</title>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script src="app.js?v=2" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#booking">Skip to booking</a>
+  <div class="site-shell">
+    <header class="masthead">
+      <div class="masthead-copy">
+        <p class="eyebrow">SENG201 FINAL PROJECT</p>
+        <h1><span class="header1">BOAT PROJECT<span class="title-dot">.</span></span></h1>
+        <p class="header-description">Plan your tour.</p>
+      </div>
+
+      <div class="people">
+        <p>Ilya Kolesnikov</p>
+        <p>David Peters</p>
+        <p>Todd Pelaske</p>
+        <p>Savannah Penny</p>
+        <p>Matthew Stanley</p>
+        <p>Bryan Lopez <span class="didnot">(did not contribute)</span></p>
+      </div>
+    </header>
+
+    <main id="booking">
+      <div class="connection-notice" id="connection-notice" role="status"><span id="connection-text">Connecting to Python…</span><button type="button" class="text-button" id="retry-connection" hidden>Retry connection</button></div>
+      <nav class="booking-tabs" role="tablist" aria-label="Booking sections">
+        <button type="button" id="tab-information" role="tab" aria-selected="true" aria-controls="panel-information" tabindex="0" data-tab="information">Information</button>
+        <button type="button" id="tab-seats" role="tab" aria-selected="false" aria-controls="panel-seats" tabindex="-1" data-tab="seats">Seats <span class="cart-badge" id="cart-count" hidden>0</span></button>
+        <button type="button" id="tab-overview" role="tab" aria-selected="false" aria-controls="panel-overview" tabindex="-1" data-tab="overview">Overview</button>
+        <button type="button" id="tab-checkout" role="tab" aria-selected="false" aria-controls="panel-checkout" tabindex="-1" data-tab="checkout">Check-out</button>
+      </nav>
+
+      <div class="booking-folder">
+        <section id="panel-information" class="tab-panel" role="tabpanel" aria-labelledby="tab-information">
+          <div class="panel-heading"><p class="eyebrow">YOUR NEXT LITTLE ADVENTURE</p><h2>LET’S GET YOU ON BOARD.</h2><p>Start with your details. Pick your seats. Enjoy the ride.</p></div>
+          <div class="information-layout">
+            <form id="information-form" novalidate>
+              <label class="field" for="passenger-name"><span>Passenger name</span><input id="passenger-name" name="passenger" type="text" autocomplete="name" placeholder="Your full name" maxlength="80" required><span class="field-note">The name for this booking.</span></label>
+              <label class="field" for="party-size"><span>Number of people</span><span class="quantity"><button type="button" data-quantity="-1" aria-label="One fewer passenger">−</button><input id="party-size" name="partySize" type="number" min="1" max="156" step="1" value="2" required><button type="button" data-quantity="1" aria-label="One more passenger">+</button></span><span class="field-note">One ticket per person. Choose any available seats.</span></label>
+              <p id="information-error" class="error-message" role="alert" hidden></p>
+              <button class="button primary" id="choose-seats" type="submit" disabled>Choose your seats</button>
+            </form>
+            <aside class="fare-board" aria-labelledby="fare-heading">
+              <div class="board-heading"><span class="pixel-window" aria-hidden="true"></span><h3 id="fare-heading">FARE BOARD</h3></div>
+              <div class="fare-row"><div><strong>Window seat</strong><small>Seats 1 &amp; 6 · the view included</small></div><span class="fare-price">$11</span></div>
+              <div class="fare-row"><div><strong>Standard seat</strong><small>Seats 2–5 · just as much adventure</small></div><span class="fare-price">$10</span></div>
+              <div class="fare-details"><span>26 ROWS · A–Z</span><span>6 SEATS PER ROW</span></div>
+              <p class="minimum-note">The tour starts when at least <strong>78 of 156 seats</strong> are sold.</p>
+            </aside>
+          </div>
+        </section>
+
+        <section id="panel-seats" class="tab-panel" role="tabpanel" aria-labelledby="tab-seats" hidden>
+          <div class="panel-heading"><p class="eyebrow">Book seating now.</p><h2>GOOD SEAT AWAITS.</h2><p>Window seats $11. Other seats $10.</p></div>
+          <div class="legend" aria-label="Seat status legend"><span><i class="seat-key available" aria-hidden="true"></i>Available</span><span><i class="seat-key selected" aria-hidden="true">✓</i>Selected</span><span><i class="seat-key sold" aria-hidden="true">×</i>Sold</span></div>
+          <div class="seats-layout">
+            <div class="deck-map">
+              <div class="deck-heading"><span class="front-mark" aria-hidden="true"></span><span>FRONT OF BOAT</span><span class="front-mark" aria-hidden="true"></span></div>
+              <div class="deck-window-labels" aria-hidden="true"><span>WINDOW</span><span>WINDOW</span></div>
+              <div class="deck-grid" id="seat-map" aria-label="Seat map with 26 rows A to Z and 6 seats per row"></div>
+              <p class="deck-footer">REAR OF BOAT</p>
+            </div>
+            <aside class="ticket-cart" aria-labelledby="cart-heading">
+              <div class="ticket-cart-header"><h3 id="cart-heading">YOUR TICKETS</h3><span id="selection-count">0 / 2</span></div>
+              <div id="seat-cart-items"></div>
+              <div class="cart-total"><span>Total</span><strong id="seat-total">$0.00</strong></div>
+              <p class="cart-progress" id="cart-progress"></p>
+              <button class="button primary full-width" type="button" data-view="checkout">Review booking</button>
+              <button class="text-button" type="button" data-empty-cart hidden>Empty cart</button>
+              <p class="cart-footnote">Yellow means in your cart. Seats turn red after purchase.</p>
+              <p class="selection-error error-message" role="alert" hidden></p>
+            </aside>
+          </div>
+        </section>
+
+        <section id="panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
+          <div class="panel-heading"><p class="eyebrow">THE BIG PICTURE</p><h2>HOW’S THE BOAT FILLING UP?</h2><p>Completed sales determine whether the tour will happen.</p></div>
+          <div class="stats-grid">
+            <article class="stat"><p>Seats sold</p><strong id="sold-stat">0</strong><span>out of 156 seats</span></article>
+            <article class="stat"><p>Boat sold</p><strong id="percent-stat">0.0%</strong><span>50% needed to go</span></article>
+            <article class="stat"><p>Sales revenue</p><strong id="revenue-stat">$0.00</strong><span>completed purchases</span></article>
+          </div>
+          <div class="departure-progress">
+            <div class="progress-heading"><h3>DEPARTURE CHECK</h3><span id="progress-count">0 / 156</span></div>
+            <div class="progress-track" id="sales-progress" role="progressbar" aria-label="Seats sold" aria-valuemin="0" aria-valuemax="156" aria-valuenow="0"><div id="sales-fill"></div><span class="minimum-marker" aria-hidden="true"></span></div>
+            <div class="progress-labels"><span>0</span><span>78 · MINIMUM</span><span>156</span></div>
+          </div>
+          <div class="departure-state" id="departure-state"><span class="state-icon" aria-hidden="true" id="departure-icon">!</span><div><h3 id="departure-title">Waiting for bookings.</h3><p id="departure-detail">78 tickets are needed for the tour to proceed.</p></div></div>
+          <p class="overview-caption" id="overview-cart"></p>
+        </section>
+
+        <section id="panel-checkout" class="tab-panel" role="tabpanel" aria-labelledby="tab-checkout" hidden>
+          <div id="checkout-review">
+            <div class="panel-heading"><p class="eyebrow">Information overview</p><h2>Checkout</h2><p>Check your details and tickets, then make it official.</p></div>
+            <div class="checkout-layout"><div>
+              <div class="passenger-summary"><h3>PASSENGER DETAILS</h3><p id="checkout-name">Add your name</p><p class="passenger-count" id="checkout-guests">2 people</p><button type="button" class="text-button" data-view="information">Edit information</button></div>
+              <p class="checkout-note">The tour departures once at least half of the seats are sold.</p>
+              <p id="checkout-error" class="error-message" role="alert" hidden></p>
+              <button type="button" class="button secondary" data-view="seats">Back to seats</button>
+            </div><aside class="ticket-cart checkout-cart" aria-labelledby="order-heading"><h3 id="order-heading">ORDER SUMMARY</h3><div id="checkout-cart-items"></div><div class="cart-total"><span>Total</span><strong id="checkout-total">$0.00</strong></div><button class="button primary full-width" type="button" id="purchase-button">Confirm booking</button><p class="cart-footnote">Python records this booking. No real payment is collected.</p></aside></div>
+          </div>
+          <div id="purchase-success" hidden>
+            <p class="eyebrow">TICKETS CONFIRMED</p><h2>YOU’RE ON BOARD!</h2>
+            <div class="confirmation-ticket"><div class="confirmation-icon" aria-hidden="true">✓</div><div><h3 id="receipt-name"></h3><p id="receipt-seats"></p><p id="receipt-total"></p></div></div>
+            <p class="success-note">Your seats now appear in red on the seat map.</p>
+            <div class="success-actions"><button type="button" class="button primary" data-view="seats">View your seats</button><button type="button" class="button secondary" data-view="overview">Sales overview</button><button type="button" class="text-button" id="new-booking">New booking</button></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="site-footer"><span>BOAT · TICKET PURCHASE</span><span>BRYAN'S BOAT · 2026(wow)</span></footer>
+    <p class="storage-notice" id="storage-notice" hidden>Draft saving is unavailable. Completed sales are stored by Python.</p>
+    <div class="sr-only" role="status" aria-live="polite" id="announcements"></div>
+  </div>
+  <noscript><p class="noscript-message">Enable JavaScript to choose seats and switch booking sections.</p></noscript>
+</body>
+</html>
