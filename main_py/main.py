@@ -33,7 +33,10 @@ class TicketSystem:
                 if seat == "DONE":
                     break
 
-                if not self.selection.validate_seat(seat, cart):
+                try:
+                    self.selection.validate_seat(seat, cart)
+                except ValueError as error:
+                    print(error)
                     continue
 
                 price = self.pricing.calculate_price(seat)
