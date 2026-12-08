@@ -30,8 +30,7 @@ class SeatSelection:
 
         # Check that the seat contains one letter and one number.
         if len(seat) != 2:
-            print("Invalid seat selection.")
-            return False
+            raise ValueError("Invalid seat selection.")
 
         row = seat[0]
         seat_number = seat[1]
