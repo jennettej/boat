@@ -5,6 +5,9 @@
 # Start server:
 # .venv/bin/python server.py
 
+# data showcase in terminal:
+# sqlite3 -readonly -header -column data/boat.sqlite3 "SELECT passenger, party_size, total, created_at FROM bookings; SELECT passenger, seat, price FROM tickets;"
+
 
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
